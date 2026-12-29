@@ -9,6 +9,8 @@ struct AjustesTela: View {
                 Group {
                     Section { NavigationLink { CategoriasTela() } label: { Label("Categorias", systemImage: "tag") } }
                     BackupSecao()
+                    SegurancaSecao()
+                    PreferenciasDeAvisos()
                     Section { LabeledContent("Versão", value: AppInfo.versao) } header: { Text(AppInfo.nome) } footer: {
                         Text("Seus dados ficam só neste iPhone. Apagar o app apaga os dados: faça backups.")
                     }
