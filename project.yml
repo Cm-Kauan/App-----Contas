@@ -1,0 +1,55 @@
+# Descreve o projeto. O XcodeGen transforma este arquivo no .xcodeproj, no GitHub Actions.
+name: AppFinancas
+
+options:
+  bundleIdPrefix: com.cmkauan
+  deploymentTarget:
+    iOS: "26.0"
+  createIntermediateGroups: true
+
+settings:
+  base:
+    # >>> NOME DO APP: troque só aqui. <<<
+    NOME_DO_APP: Meu Financeiro
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    SWIFT_VERSION: "5.0"
+    CODE_SIGNING_ALLOWED: "NO"
+    CODE_SIGNING_REQUIRED: "NO"
+    CODE_SIGN_IDENTITY: ""
+    DEVELOPMENT_LANGUAGE: pt-BR
+
+packages:
+  FinancasCore:
+    path: FinancasCore
+
+targets:
+  AppFinancas:
+    type: application
+    platform: iOS
+    sources: [App]
+    dependencies:
+      - package: FinancasCore
+    settings:
+      base:
+        # Não mude o bundle ID: é ele que preserva os dados ao reinstalar por cima.
+        PRODUCT_BUNDLE_IDENTIFIER: com.cmkauan.appfinancas
+        PRODUCT_NAME: AppFinancas
+        TARGETED_DEVICE_FAMILY: "1"
+    info:
+      path: build/Info.plist
+      properties:
+        CFBundleDisplayName: $(NOME_DO_APP)
+        CFBundleDevelopmentRegion: pt-BR
+        CFBundleLocalizations: [pt-BR]
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        ITSAppUsesNonExemptEncryption: false
+
+schemes:
+  AppFinancas:
+    build:
+      targets:
+        AppFinancas: all

@@ -1,0 +1,92 @@
+name: Compilar
+
+on:
+  push:
+    branches: [main, widget]
+    tags: ["fase-*", "v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: compilar-${{ github.ref }}-${{ github.sha }}
+
+env:
+  DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
+
+jobs:
+  testes:
+    runs-on: macos-26
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Testes do FinancasCore
+        run: |
+          set -o pipefail
+          swift test --package-path FinancasCore 2>&1 | tee testes.log || {
+            grep -E 'error:|recorded an issue' testes.log | sort -u | head -20 | sed 's/^/::error::/'; exit 1; }
+
+  ipa:
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Instalar o XcodeGen
+        run: brew install xcodegen
+      - name: Gerar o projeto
+        run: xcodegen generate
+      - name: Compilar sem assinatura
+        run: |
+          set +e
+          xcodebuild build -project AppFinancas.xcodeproj -scheme AppFinancas \
+            -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' \
+            -derivedDataPath build/dd CURRENT_PROJECT_VERSION=${{ github.run_number }} \
+            CODE_SIGNING_ALLOWED=NO > build.log 2>&1
+          codigo=$?
+          grep -E 'error:|warning: .*App/|BUILD' build.log | sort -u | head -80
+          if [ $codigo -ne 0 ]; then
+            tail -40 build.log
+            # Uma anotação só, com todos os erros, para poder ser lida sem abrir o log.
+            erros=$(grep -E 'error:' build.log | sed "s#$PWD/##" | sort -u | head -60)
+            [ -n "$erros" ] || erros=$(tail -25 build.log)
+            echo "::error title=Erros da compilação::${erros//$'\n'/%0A}"
+            exit $codigo
+          fi
+      - name: Montar o .ipa
+        run: |
+          mkdir -p build/Payload
+          cp -R build/dd/Build/Products/Release-iphoneos/AppFinancas.app build/Payload/
+          cd build && zip -qry AppFinancas.ipa Payload && ls -lh AppFinancas.ipa
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AppFinancas-ipa
+          path: build/AppFinancas.ipa
+          if-no-files-found: error
+          retention-days: 90
+
+  # Só publica se os testes passarem e o app compilar.
+  publicar:
+    needs: [testes, ipa]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: AppFinancas-ipa
+      - name: Publicar em Releases
+        run: |
+          case "$GITHUB_REF" in
+            refs/tags/*)       TAG="$GITHUB_REF_NAME"; TITULO="$GITHUB_REF_NAME"; TIPO=--latest=false ;;
+            refs/heads/widget) TAG=ultima-widget; TITULO="Versão experimental com widget"; TIPO=--prerelease ;;
+            refs/heads/main)   TAG=ultima; TITULO="Versão mais recente"; TIPO=--latest ;;
+            *) exit 0 ;;
+          esac
+          NOTA="Compila e passa nos testes automáticos. Commit ${GITHUB_SHA::7}. Como instalar: docs/INSTALAR-NO-IPHONE.md"
+          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --target "$GITHUB_SHA" --title "$TITULO" --notes "$NOTA" $TIPO
+          gh release upload "$TAG" AppFinancas.ipa --clobber
+          gh release edit "$TAG" --notes "$NOTA"
