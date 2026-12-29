@@ -34,6 +34,11 @@ struct Raiz: View {
         .background(Cor.fundo)
         .sheet(item: $navegador.voz) { VozTela(pedido: $0) }
         .avisoDeErro(naFolha: false)
+        #if targetEnvironment(simulator)
+        .sheet(isPresented: .constant(Demonstracao.argumento("tela") != nil)) {
+            Demonstracao.telaExtra(Demonstracao.argumento("tela") ?? "")
+        }
+        #endif
         .onChange(of: navegador.gravarQuandoPuder && !cadeado.bloqueado, initial: true) { _, podeGravar in
             guard podeGravar else { return }
             navegador.gravarQuandoPuder = false
