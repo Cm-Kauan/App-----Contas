@@ -21,6 +21,11 @@ public struct ResumoDoBackup: Hashable, Sendable {
     public let criadoEm: Date
     public let dados: DadosFinanceiros
 
+    public init(criadoEm: Date, dados: DadosFinanceiros) {
+        self.criadoEm = criadoEm
+        self.dados = dados
+    }
+
     /// Linhas prontas para mostrar antes de restaurar.
     public var contagens: [(nome: String, quantidade: Int)] {
         [("Entradas", dados.entradas.count), ("Contas fixas", dados.contasFixas.count),
