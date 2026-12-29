@@ -17,6 +17,7 @@ enum Demonstracao {
     static func posicionar(_ n: Navegador) {
         if let aba = argumento("aba").flatMap(Aba.init(rawValue:)) { n.aba = aba }
         if argumento("area") == "tarefas" { n.area = .tarefas }
+        if let frase = argumento("frase") { n.voz = .texto(frase) }
     }
 
     static func loja() throws -> Loja {

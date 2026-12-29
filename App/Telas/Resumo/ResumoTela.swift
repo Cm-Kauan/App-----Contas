@@ -13,6 +13,7 @@ struct ResumoTela: View {
 
         ScrollView {
             VStack(spacing: 14) {
+                CampoDeVoz()
                 if resumo.vazio {
                     Cartela {
                         ContentUnavailableView("Nada registrado em \(mes.nome)", systemImage: "leaf",

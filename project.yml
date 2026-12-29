@@ -47,6 +47,8 @@ targets:
         UILaunchScreen: {}
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         ITSAppUsesNonExemptEncryption: false
+        NSMicrophoneUsageDescription: O microfone é usado só enquanto você grava um lançamento por voz.
+        NSSpeechRecognitionUsageDescription: Sua fala vira texto para criar os lançamentos. Isso é feito no iPhone sempre que houver suporte ao português.
 
 schemes:
   AppFinancas:

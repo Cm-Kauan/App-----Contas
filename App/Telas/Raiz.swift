@@ -21,6 +21,7 @@ struct Raiz: View {
             }
         }
         .background(Cor.fundo)
+        .sheet(item: $navegador.voz) { VozTela(pedido: $0) }
         .avisoDeErro(naFolha: false)
     }
 }
