@@ -30,11 +30,17 @@ As contas são testadas automaticamente a cada compilação. No iPhone, confira 
 - [ ] 3.4 Exporte o CSV e abra no Excel ou no Google Planilhas.
 - [ ] 3.5 **Instale o `.ipa` por cima, sem apagar o app: os dados continuam.**
 
+- [ ] 3.6 Em Ajustes, ative o backup automático e escolha uma pasta no iCloud Drive. Lance um gasto, saia do app e veja o arquivo `backup-automatico-...` na pasta.
+- [ ] 3.7 Restaure esse arquivo em Ajustes > Restaurar backup.
+- [ ] 3.8 Depois de instalar por cima, lance algo e saia do app: a hora do "Último" muda. Se aparecer erro, escolha a pasta de novo.
+
 ## 4. Resumo (fase 4)
 - [ ] 4.1 Só com os valores dos testes 2.1, 2.3 e 2.4, o disponível é **R$ 496,50** e as saídas são **R$ 2.817,50**.
 - [ ] 4.2 Com gastos no mês anterior, aparece a comparação. Sem gastos, não aparece porcentagem.
 - [ ] 4.3 Arraste o dedo no gráfico "Evolução do mês".
 - [ ] 4.4 Replique o mês, desmarque um item e confirme. Replique de novo: nada se repete.
+
+- [ ] 4.5 Na virada do mês, abra o app: as contas fixas aparecem como pendentes. Apague uma, feche e abra: ela não volta.
 
 ## 5. Cartão e planejamento (fase 5)
 - [ ] 5.1 Em Mais > Cartões, cadastre um cartão.

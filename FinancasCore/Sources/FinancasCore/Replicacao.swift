@@ -41,4 +41,23 @@ extension DadosFinanceiros {
             if !contasFixas.contains(where: { $0.serie == c.serie && $0.mes == previa.destino }) { contasFixas.append(c) }
         }
     }
+
+    /// Copia as contas fixas, mês a mês, de `ultimo` até o mês atual. As cópias entram como pendentes.
+    ///
+    /// `ultimo` é o último mês já preparado. Cada mês é preparado uma vez só: assim, uma conta apagada não volta.
+    /// Sem `ultimo` (primeiro uso ou backup restaurado), parte do mês mais recente que tem contas.
+    public mutating func prepararContasFixas(ate atual: MesAno, desde ultimo: MesAno?) {
+        guard var mes = ultimo ?? contasFixas.map(\.mes).filter({ $0 <= atual }).max(),
+              // Mais de um ano parado, ou relógio errado: melhor não criar dezenas de contas.
+              mes < atual, mes.distancia(ate: atual) <= 12 else { return }
+        while mes < atual {
+            let series = Set(contasFixas(em: mes).map(\.serie))
+            // Se o mês seguinte já tem alguma delas, a pessoa replicou na mão e escolheu o que queria.
+            if !contasFixas(em: mes.proximo).contains(where: { series.contains($0.serie) }) {
+                let previa = previaDaReplicacao(de: mes)
+                replicar(previa, escolhidos: Set(previa.contasFixas.map(\.id)))
+            }
+            mes = mes.proximo
+        }
+    }
 }

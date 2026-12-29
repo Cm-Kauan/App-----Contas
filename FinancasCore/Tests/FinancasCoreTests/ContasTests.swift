@@ -263,6 +263,72 @@ struct ReplicacaoTests {
     }
 }
 
+@Suite("Contas fixas automáticas")
+struct ContasAutomaticasTests {
+    private let outubro = MesAno(ano: 2026, mes: 10)
+    private let dezembro = MesAno(ano: 2026, mes: 12)
+    private let luz = ContaFixa(nome: "Luz", valor: 9_000, mes: setembro, diaVencimento: 31, pago: true)
+    private let internet = ContaFixa(nome: "Internet", valor: 10_000, mes: setembro, diaVencimento: 10)
+
+    @Test func copiaSoContasFixasComoPendentes() {
+        var d = DadosFinanceiros(entradas: [Entrada(nome: "Salário", valor: 1, dia: setembro.dia(5))], contasFixas: [luz])
+        d.prepararContasFixas(ate: outubro, desde: setembro)
+        #expect(d.contasFixas(em: outubro).map(\.nome) == ["Luz"])
+        #expect(d.contasFixas(em: outubro)[0].pago == false && d.contasFixas(em: outubro)[0].vencimento.dia == 31)
+        #expect(d.entradas(em: outubro).isEmpty)
+        #expect(d.contasFixas(em: setembro) == [luz])
+    }
+
+    @Test func contaApagadaNaoVolta() {
+        var d = DadosFinanceiros(contasFixas: [luz, internet])
+        d.prepararContasFixas(ate: outubro, desde: setembro)
+        d.contasFixas.removeAll { $0.mes == outubro && $0.nome == "Luz" }
+        d.prepararContasFixas(ate: outubro, desde: outubro)
+        #expect(d.contasFixas(em: outubro).map(\.nome) == ["Internet"])
+        d.prepararContasFixas(ate: outubro.proximo, desde: outubro)
+        #expect(d.contasFixas(em: outubro.proximo).map(\.nome) == ["Internet"])
+    }
+
+    @Test func respeitaOQueFoiReplicadoNaMao() {
+        var d = DadosFinanceiros(contasFixas: [luz, internet])
+        let p = d.previaDaReplicacao(de: setembro)
+        d.replicar(p, escolhidos: Set(p.contasFixas.filter { $0.nome == "Luz" }.map(\.id)))
+        d.prepararContasFixas(ate: outubro, desde: setembro)
+        #expect(d.contasFixas(em: outubro).map(\.nome) == ["Luz"])
+    }
+
+    @Test func contaAvulsaDoMesSeguinteNaoImpedeACopia() {
+        var d = DadosFinanceiros(contasFixas: [luz, ContaFixa(nome: "IPVA", valor: 1, mes: outubro, diaVencimento: 5)])
+        d.prepararContasFixas(ate: outubro, desde: setembro)
+        #expect(Set(d.contasFixas(em: outubro).map(\.nome)) == ["Luz", "IPVA"])
+    }
+
+    @Test func mesesSemAbrirEViradaDoAno() {
+        var d = DadosFinanceiros(contasFixas: [luz])
+        d.prepararContasFixas(ate: dezembro.somando(2), desde: setembro)
+        #expect(d.contasFixas.count == 6)
+        #expect(d.contasFixas(em: dezembro.somando(2))[0].vencimento.dia == 28)
+    }
+
+    @Test func primeiroUso() {
+        var d = DadosFinanceiros(contasFixas: [luz])
+        d.prepararContasFixas(ate: setembro, desde: nil)
+        #expect(d.contasFixas == [luz])
+        d.prepararContasFixas(ate: outubro, desde: nil)
+        #expect(d.contasFixas(em: outubro).count == 1)
+        var vazio = DadosFinanceiros()
+        vazio.prepararContasFixas(ate: outubro, desde: nil)
+        #expect(vazio.semConteudo)
+    }
+
+    @Test func relogioErradoNaoCriaContas() {
+        var d = DadosFinanceiros(contasFixas: [luz])
+        d.prepararContasFixas(ate: MesAno(ano: 2090, mes: 1), desde: setembro)
+        d.prepararContasFixas(ate: agosto, desde: setembro)
+        #expect(d.contasFixas == [luz])
+    }
+}
+
 @Suite("Backup")
 struct BackupTests {
     static func completo() -> DadosFinanceiros {
@@ -302,6 +368,21 @@ struct BackupTests {
         d = Self.completo()
         d.contasFixas.append(d.contasFixas[0])
         #expect(throws: ErroDeBackup.self) { try Backup.ler(Backup.exportar(d)) }
+    }
+
+    @Test func nomesDoBackupAutomatico() throws {
+        var c = Calendar(identifier: .gregorian)
+        c.timeZone = try #require(TimeZone(identifier: "America/Sao_Paulo"))
+        let quando = setembro.dia(5).data(hora: 7, minuto: 4, calendario: c)
+        #expect(Backup.nomeAutomatico(em: quando, calendario: c) == "backup-automatico-2026-09-05-070400.json")
+    }
+
+    @Test func limpezaSoApagaBackupsAutomaticosAntigos() {
+        let nossos = (1...4).map { "backup-automatico-2026-09-0\($0)-070400.json" }
+        let outros = ["backup-financas-2026-01-01.json", "backup-automatico-importante.json", "foto.png",
+                      "backup-automatico-2026-01-01-070400 2.json", "backup-automatico-2020-ab-cd-efghij.json"]
+        #expect(Backup.automaticosParaApagar(outros + nossos.reversed(), manter: 3) == [nossos[0]])
+        #expect(Backup.automaticosParaApagar(outros + nossos, manter: 14).isEmpty)
     }
 
     @Test func csvSeguro() {

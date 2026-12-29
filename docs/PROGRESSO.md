@@ -38,6 +38,15 @@ Se a sessão cair, leia este arquivo e continue pela seção "Situação".
 - Um cartão com compras não pode ser apagado, para não sumir com lançamentos.
 - A categoria Outros é fixa: recebe os itens das categorias apagadas.
 
+### Contas fixas automáticas
+- Na primeira abertura de cada mês, as contas fixas do mês anterior são copiadas como pendentes. As entradas continuam manuais, em "Replicar".
+- Cada mês é preparado uma vez só, para uma conta apagada não voltar. Se o mês já foi replicado na mão, nada é acrescentado.
+- Sem abrir o app no mês novo, a cópia não acontece, e o aviso de vencimento dessas contas também não.
+
+### Backup automático
+- Grava ao sair do app, em uma pasta escolhida pela pessoa, fora do app. Um arquivo por dia; ficam os 14 mais recentes.
+- Depois de reinstalar ou restaurar, começa um arquivo novo, para não gravar por cima do backup bom.
+
 ### Voz
 - O app grava um arquivo temporário, transcreve ao tocar em "Terminei" e apaga o áudio. É mais simples e estável que transcrever ao vivo.
 - Transcrição: `SpeechTranscriber` (iOS 26, no aparelho). Reserva: `SFSpeechRecognizer`, no aparelho quando há suporte. A tela de revisão diz qual foi usado.

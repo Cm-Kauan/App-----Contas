@@ -280,6 +280,9 @@ public struct DadosFinanceiros: Hashable, Codable, Sendable {
         self.tarefas = tarefas
     }
 
+    /// Sem nenhum lançamento, cartão, meta ou tarefa. As categorias não contam, porque o app já vem com elas.
+    public var semConteudo: Bool { self == DadosFinanceiros(categorias: categorias) }
+
     /// Categoria pelo id. Se ela não existir mais, devolve "Outros".
     public func categoria(_ id: UUID) -> Categoria {
         categorias.first { $0.id == id }
