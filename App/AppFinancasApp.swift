@@ -1,17 +1,27 @@
 import SwiftUI
+import UserNotifications
 
 @main
 struct AppFinancasApp: App {
     @State private var abertura = Abertura()
+    @State private var cadeado = Cadeado()
+    @Environment(\.scenePhase) private var fase
+
+    init() {
+        UNUserNotificationCenter.current().delegate = RecebedorDeAvisos.unico
+    }
 
     var body: some Scene {
         WindowGroup {
-            switch abertura.resultado {
-            case .success(let loja):
-                Raiz().environment(loja).environment(abertura.navegador).tint(Cor.destaque)
-            case .failure(let erro):
-                FalhaAoAbrir(erro: erro) { abertura = Abertura() }
+            Group {
+                switch abertura.resultado {
+                case .success(let loja):
+                    Raiz().environment(loja).environment(abertura.navegador).environment(cadeado).tint(Cor.destaque)
+                case .failure(let erro):
+                    FalhaAoAbrir(erro: erro) { abertura = Abertura() }
+                }
             }
+            .onChange(of: fase, initial: true) { _, nova in cadeado.mudou(para: nova) }
         }
     }
 }

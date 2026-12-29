@@ -2,7 +2,17 @@ import FinancasCore
 import SwiftUI
 
 struct Raiz: View {
+    @Environment(Loja.self) private var loja
     @Environment(Navegador.self) private var navegador
+    @AppStorage(Avisos.chaveVencimentos) private var avisarVencimentos = false
+    @AppStorage(Avisos.chaveBackup) private var lembrarBackup = false
+
+    /// Quando qualquer parte muda, as notificações são reagendadas.
+    private struct PedidoDeAgenda: Equatable {
+        let dados: DadosFinanceiros
+        let vencimentos: Bool
+        let backup: Bool
+    }
 
     var body: some View {
         @Bindable var navegador = navegador
@@ -17,12 +27,17 @@ struct Raiz: View {
                     Tab("Mais", systemImage: "ellipsis.circle", value: Aba.mais) { MaisTela() }
                 }
             } else {
-                ListaVazia(icone: "checklist", titulo: "Tarefas", explicacao: "Esta área chega na fase 7.")
+                TarefasTela()
             }
         }
         .background(Cor.fundo)
         .sheet(item: $navegador.voz) { VozTela(pedido: $0) }
         .avisoDeErro(naFolha: false)
+        .task(id: PedidoDeAgenda(dados: loja.dados, vencimentos: avisarVencimentos, backup: lembrarBackup)) {
+            // Espera um instante para juntar várias mudanças seguidas em um único agendamento.
+            try? await Task.sleep(for: .seconds(1))
+            if !Task.isCancelled { await Avisos.reagendar(loja.dados) }
+        }
     }
 }
 
@@ -39,6 +54,7 @@ struct Cabecalho: View {
                     ForEach(Area.allCases, id: \.self) { Text($0.rawValue).tag($0) }
                 }
                 .pickerStyle(.segmented)
+                BotaoDoSino()
                 Button("Ajustes", systemImage: "gearshape") { ajustes = true }
                     .labelStyle(.iconOnly).font(.title3)
             }

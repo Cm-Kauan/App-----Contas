@@ -48,6 +48,7 @@ targets:
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         ITSAppUsesNonExemptEncryption: false
         NSMicrophoneUsageDescription: O microfone é usado só enquanto você grava um lançamento por voz.
+        NSFaceIDUsageDescription: O Face ID protege seus dados financeiros.
         NSSpeechRecognitionUsageDescription: Sua fala vira texto para criar os lançamentos. Isso é feito no iPhone sempre que houver suporte ao português.
 
 schemes:
