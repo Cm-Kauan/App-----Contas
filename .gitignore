@@ -1,0 +1,9 @@
+.build/
+*.xcodeproj
+DerivedData/
+build/
+entrega/
+.DS_Store
+*.ipa
+.vscode/
+.swiftpm/
