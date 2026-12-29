@@ -27,9 +27,10 @@ targets:
   AppFinancas:
     type: application
     platform: iOS
-    sources: [App]
+    sources: [App, {path: Compartilhado, excludes: ["*.entitlements"]}]
     dependencies:
       - package: FinancasCore
+      - target: WidgetFinancas
     settings:
       base:
         # Não mude o bundle ID: é ele que preserva os dados ao reinstalar por cima.
@@ -51,6 +52,24 @@ targets:
         NSMicrophoneUsageDescription: O microfone é usado só enquanto você grava um lançamento por voz.
         NSFaceIDUsageDescription: O Face ID protege seus dados financeiros.
         NSSpeechRecognitionUsageDescription: Sua fala vira texto para criar os lançamentos. Isso é feito no iPhone sempre que houver suporte ao português.
+
+  WidgetFinancas:
+    type: app-extension
+    platform: iOS
+    sources: [Widget, {path: Compartilhado, excludes: ["*.entitlements"]}]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.cmkauan.appfinancas.widget
+        TARGETED_DEVICE_FAMILY: "1"
+    info:
+      path: build/InfoWidget.plist
+      properties:
+        CFBundleDisplayName: $(NOME_DO_APP)
+        CFBundleDevelopmentRegion: pt-BR
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
 
 schemes:
   AppFinancas:

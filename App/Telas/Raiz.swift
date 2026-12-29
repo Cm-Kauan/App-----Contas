@@ -47,7 +47,9 @@ struct Raiz: View {
         .task(id: PedidoDeAgenda(dados: loja.dados, vencimentos: avisarVencimentos, backup: lembrarBackup)) {
             // Espera um instante para juntar várias mudanças seguidas em um único agendamento.
             try? await Task.sleep(for: .seconds(1))
-            if !Task.isCancelled { await Avisos.reagendar(loja.dados) }
+            guard !Task.isCancelled else { return }
+            AtualizarWidget.enviar(loja.dados)
+            await Avisos.reagendar(loja.dados)
         }
     }
 }

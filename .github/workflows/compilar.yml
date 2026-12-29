@@ -57,6 +57,9 @@ jobs:
         run: |
           mkdir -p build/Payload
           cp -R build/dd/Build/Products/Release-iphoneos/AppFinancas.app build/Payload/
+          # O Sideloadly lê as permissões (App Group) da assinatura. Esta assinatura vazia serve só para carregá-las.
+          codesign --force --sign - --entitlements Compartilhado/grupo.entitlements build/Payload/AppFinancas.app/PlugIns/WidgetFinancas.appex
+          codesign --force --sign - --entitlements Compartilhado/grupo.entitlements build/Payload/AppFinancas.app
           cd build && zip -qry AppFinancas.ipa Payload && ls -lh AppFinancas.ipa
       - uses: actions/upload-artifact@v4
         with:
