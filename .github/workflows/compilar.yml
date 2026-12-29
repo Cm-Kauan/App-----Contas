@@ -16,12 +16,15 @@ env:
   DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
 
 jobs:
+  # Em Linux porque o FinancasCore não depende da Apple, e as máquinas Mac costumam ter fila.
   testes:
-    runs-on: macos-26
+    runs-on: ubuntu-latest
+    container: swift:6.2
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - name: Testes do FinancasCore
+        shell: bash
         run: |
           set -o pipefail
           swift test --package-path FinancasCore 2>&1 | tee testes.log || {
@@ -87,6 +90,6 @@ jobs:
             *) exit 0 ;;
           esac
           NOTA="Compila e passa nos testes automáticos. Commit ${GITHUB_SHA::7}. Como instalar: docs/INSTALAR-NO-IPHONE.md"
-          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --target "$GITHUB_SHA" --title "$TITULO" --notes "$NOTA" $TIPO
+          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --title "$TITULO" --notes "$NOTA" $TIPO
           gh release upload "$TAG" AppFinancas.ipa --clobber
           gh release edit "$TAG" --notes "$NOTA"
