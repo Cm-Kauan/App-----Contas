@@ -30,7 +30,7 @@ struct AppFinancasApp: App {
 @MainActor
 struct Abertura {
     let resultado: Result<Loja, Error>
-    let navegador = Navegador()
+    let navegador = Navegador.unico
 
     init() {
         #if targetEnvironment(simulator)
