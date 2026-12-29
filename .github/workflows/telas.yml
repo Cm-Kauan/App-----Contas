@@ -1,0 +1,67 @@
+# Abre o app no simulador, com dados fictícios, e fotografa as telas.
+# Serve para achar erros antes do teste no iPhone. Não substitui o teste no aparelho.
+name: Fotos das telas
+
+on:
+  workflow_dispatch:
+    inputs:
+      telas:
+        description: "Lista nome=argumentos, separada por ;"
+        default: "entradas=-aba entradas;contas=-aba contas;gastos=-aba gastos"
+
+permissions:
+  contents: read
+
+env:
+  DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
+
+jobs:
+  fotos:
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Preparar o simulador e o projeto
+        run: |
+          brew install xcodegen & 
+          ID=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; print(next(x['udid'] for k,v in d.items() if 'iOS-26' in k for x in v if 'Pro Max' in x['name']))")
+          echo "ID=$ID" >> "$GITHUB_ENV"
+          xcrun simctl boot "$ID"
+          wait
+          xcodegen generate
+      - name: Compilar para o simulador
+        run: |
+          set -o pipefail
+          xcodebuild build -project AppFinancas.xcodeproj -scheme AppFinancas -configuration Debug \
+            -destination "id=$ID" -derivedDataPath build/dd CODE_SIGNING_ALLOWED=NO | grep -E 'error:|BUILD'
+      - name: Fotografar
+        env:
+          TELAS: ${{ inputs.telas }}
+        run: |
+          mkdir -p fotos
+          xcrun simctl bootstatus "$ID" -b > /dev/null
+          xcrun simctl install "$ID" build/dd/Build/Products/Debug-iphonesimulator/AppFinancas.app
+          APP=com.cmkauan.appfinancas
+          IFS=';' read -ra LISTA <<< "$TELAS"
+          for item in "${LISTA[@]}"; do
+            nome="${item%%=*}"; args="${item#*=}"
+            case "$args" in *-escuro*) xcrun simctl ui "$ID" appearance dark;; *) xcrun simctl ui "$ID" appearance light;; esac
+            case "$args" in *-letragrande*) xcrun simctl ui "$ID" content_size accessibility-large;; *) xcrun simctl ui "$ID" content_size large;; esac
+            xcrun simctl terminate "$ID" $APP 2>/dev/null || true
+            xcrun simctl launch "$ID" $APP -demonstracao $args -AppleLanguages "(pt-BR)" -AppleLocale pt_BR
+            sleep 6
+            xcrun simctl io "$ID" screenshot "fotos/$nome.png"
+            xcrun simctl spawn "$ID" launchctl list | grep -q "$APP" || echo "::error::O app fechou na tela $nome"
+          done
+          # Abre sem dados fictícios, para testar a criação do banco de verdade, duas vezes seguidas.
+          for vez in 1 2; do
+            xcrun simctl terminate "$ID" $APP 2>/dev/null || true
+            xcrun simctl launch "$ID" $APP; sleep 5
+          done
+          xcrun simctl io "$ID" screenshot fotos/banco-real.png
+          cp ~/Library/Logs/DiagnosticReports/AppFinancas* fotos/ 2>/dev/null || true
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fotos
+          path: fotos
+          retention-days: 14

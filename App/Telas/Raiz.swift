@@ -1,0 +1,101 @@
+import FinancasCore
+import SwiftUI
+
+struct Raiz: View {
+    @Environment(Navegador.self) private var navegador
+
+    var body: some View {
+        @Bindable var navegador = navegador
+        VStack(spacing: 0) {
+            Cabecalho()
+            if navegador.area == .financeiro {
+                TabView(selection: $navegador.aba) {
+                    Tab("Entradas", systemImage: "arrow.down.circle", value: Aba.entradas) { EntradasTela() }
+                    Tab("Contas", systemImage: "calendar", value: Aba.contas) { ContasTela() }
+                    Tab("Gastos", systemImage: "cart", value: Aba.gastos) { GastosTela() }
+                }
+            } else {
+                ListaVazia(icone: "checklist", titulo: "Tarefas", explicacao: "Esta área chega na fase 7.")
+            }
+        }
+        .background(Cor.fundo)
+        .avisoDeErro(naFolha: false)
+    }
+}
+
+/// Topo fixo: área, ajustes e, no Financeiro, o seletor de mês.
+struct Cabecalho: View {
+    @Environment(Navegador.self) private var navegador
+    @State private var ajustes = false
+
+    var body: some View {
+        @Bindable var navegador = navegador
+        VStack(spacing: 10) {
+            HStack(spacing: 14) {
+                Picker("Área", selection: $navegador.area) {
+                    ForEach(Area.allCases, id: \.self) { Text($0.rawValue).tag($0) }
+                }
+                .pickerStyle(.segmented)
+                Button("Ajustes", systemImage: "gearshape") { ajustes = true }
+                    .labelStyle(.iconOnly).font(.title3)
+            }
+            if navegador.area == .financeiro { SeletorDeMes(mes: $navegador.mes) }
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 8)
+        .background(Cor.fundo)
+        .sheet(isPresented: $ajustes) { AjustesTela() }
+    }
+}
+
+/// "2026 ▾   Agosto | Setembro | Outubro"
+struct SeletorDeMes: View {
+    @Binding var mes: MesAno
+
+    var body: some View {
+        HStack(spacing: 6) {
+            Menu {
+                Picker("Ano", selection: Binding(get: { mes.ano }, set: { mes = MesAno(ano: $0, mes: mes.mes) })) {
+                    ForEach((mes.ano - 5)...(mes.ano + 5), id: \.self) { Text(String($0)).tag($0) }
+                }
+                Button("Ir para o mês atual", systemImage: "calendar") { mes = Dia.hoje.mesAno }
+            } label: {
+                Label(String(mes.ano), systemImage: "chevron.down")
+                    .labelStyle(AnoComSeta()).font(.subheadline.weight(.semibold))
+                    .padding(.horizontal, 10).padding(.vertical, 8)
+                    .background(Cor.cartao, in: .capsule)
+            }
+            .accessibilityLabel("Ano \(String(mes.ano))")
+
+            vizinho(mes.anterior, dica: "Mês anterior")
+            Menu {
+                Picker("Mês", selection: Binding(get: { mes.mes }, set: { mes = MesAno(ano: mes.ano, mes: $0) })) {
+                    ForEach(1...12, id: \.self) { Text(MesAno.nomes[$0 - 1]).tag($0) }
+                }
+            } label: {
+                Text(mes.nome).font(.headline).lineLimit(1).minimumScaleFactor(0.6)
+                    .foregroundStyle(Cor.sobreDestaque)
+                    .frame(maxWidth: .infinity).padding(.vertical, 8)
+                    .background(Cor.destaque, in: .capsule)
+            }
+            .accessibilityLabel("Mês escolhido: \(mes.nomeComAno)")
+            vizinho(mes.proximo, dica: "Próximo mês")
+        }
+    }
+
+    private func vizinho(_ outro: MesAno, dica: String) -> some View {
+        Button { mes = outro } label: {
+            Text(outro.nome).font(.subheadline).lineLimit(1).minimumScaleFactor(0.6)
+                .foregroundStyle(.secondary)
+                .frame(maxWidth: .infinity).padding(.vertical, 8).contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("\(dica): \(outro.nomeComAno)")
+    }
+
+    private struct AnoComSeta: LabelStyle {
+        func makeBody(configuration: Configuration) -> some View {
+            HStack(spacing: 4) { configuration.title; configuration.icon.imageScale(.small) }
+        }
+    }
+}
