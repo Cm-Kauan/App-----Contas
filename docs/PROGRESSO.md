@@ -11,6 +11,8 @@ Se a sessão cair, leia este arquivo e continue pela seção "Situação".
 | 9 (versão final) | sim | Releases `fase-9` e `ultima` | não |
 | 9 (widget experimental) | sim, na branch `widget` | Release `ultima-widget` | não |
 
+**No iPhone (29/12/2026, iOS 27.2.1):** a versão final foi instalada pelo Sideloadly e abriu. Os outros testes de `docs/TESTES.md` ainda não foram feitos.
+
 **Próximo passo:** testar no iPhone, seguindo `docs/TESTES.md`, e corrigir o que falhar.
 
 ### O que cada verificação cobre

@@ -6,7 +6,7 @@ Releases do GitHub: instalar uma fase anterior ajuda a descobrir onde o erro com
 > Use valores fictícios até o teste 3 (backup) passar.
 
 ## 0. Instalação (fase 0)
-- [ ] 0.1 O Sideloadly instala o `.ipa` e o app abre.
+- [x] 0.1 O Sideloadly instala o `.ipa` e o app abre.
 - [ ] 0.2 O nome "Meu Financeiro" e o ícone aparecem certos.
 - [ ] 0.3 Feche e abra o app 5 vezes: o Resumo aparece em poucos segundos, sem ficar em uma tela branca.
 
