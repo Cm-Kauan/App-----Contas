@@ -3,6 +3,7 @@ import SwiftUI
 
 struct Raiz: View {
     @Environment(Loja.self) private var loja
+    @Environment(Cadeado.self) private var cadeado
     @Environment(Navegador.self) private var navegador
     @AppStorage(Avisos.chaveVencimentos) private var avisarVencimentos = false
     @AppStorage(Avisos.chaveBackup) private var lembrarBackup = false
@@ -33,6 +34,11 @@ struct Raiz: View {
         .background(Cor.fundo)
         .sheet(item: $navegador.voz) { VozTela(pedido: $0) }
         .avisoDeErro(naFolha: false)
+        .onChange(of: navegador.gravarQuandoPuder && !cadeado.bloqueado, initial: true) { _, podeGravar in
+            guard podeGravar else { return }
+            navegador.gravarQuandoPuder = false
+            if navegador.voz == nil { navegador.voz = .gravar }
+        }
         .task(id: PedidoDeAgenda(dados: loja.dados, vencimentos: avisarVencimentos, backup: lembrarBackup)) {
             // Espera um instante para juntar várias mudanças seguidas em um único agendamento.
             try? await Task.sleep(for: .seconds(1))
