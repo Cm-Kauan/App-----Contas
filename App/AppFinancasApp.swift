@@ -21,6 +21,8 @@ struct AppFinancasApp: App {
                     FalhaAoAbrir(erro: erro) { abertura = Abertura() }
                 }
             }
+            // Segunda proteção: com o app bloqueado, nem o conteúdo por baixo da janela é desenhado.
+            .opacity(cadeado.bloqueado ? 0 : 1)
             .onChange(of: fase, initial: true) { _, nova in cadeado.mudou(para: nova) }
         }
     }
