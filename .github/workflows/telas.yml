@@ -55,11 +55,12 @@ jobs:
             xcrun simctl io "$ID" screenshot "fotos/$nome.png"
             xcrun simctl spawn "$ID" launchctl list | grep -q "$APP" || echo "::error::O app fechou na tela $nome"
           done
-          # Abre sem dados fictícios, para testar a criação do banco de verdade, duas vezes seguidas.
-          for vez in 1 2; do
-            xcrun simctl terminate "$ID" $APP 2>/dev/null || true
-            xcrun simctl launch "$ID" $APP; sleep 5
-          done
+          # Grava no banco de verdade, fecha o app e abre de novo: os dados precisam continuar.
+          xcrun simctl ui "$ID" appearance light; xcrun simctl ui "$ID" content_size large
+          xcrun simctl terminate "$ID" $APP 2>/dev/null || true
+          xcrun simctl launch "$ID" $APP -demonstracao -gravar sim; sleep 6
+          xcrun simctl terminate "$ID" $APP
+          xcrun simctl launch "$ID" $APP; sleep 6
           xcrun simctl io "$ID" screenshot fotos/banco-real.png
           cp ~/Library/Logs/DiagnosticReports/AppFinancas* fotos/ 2>/dev/null || true
       - name: Publicar as fotos
