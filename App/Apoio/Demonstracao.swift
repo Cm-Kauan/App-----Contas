@@ -1,6 +1,7 @@
 #if targetEnvironment(simulator)
 import FinancasCore
 import Foundation
+import SwiftUI
 
 /// Dados fictícios para tirar fotos das telas no simulador do GitHub. Não existe no app do iPhone.
 @MainActor
@@ -18,6 +19,21 @@ enum Demonstracao {
         if let aba = argumento("aba").flatMap(Aba.init(rawValue:)) { n.aba = aba }
         if argumento("area") == "tarefas" { n.area = .tarefas }
         if let frase = argumento("frase") { n.voz = .texto(frase) }
+    }
+
+    /// Telas que normalmente abrem com um toque, para poderem ser fotografadas.
+    @ViewBuilder static func telaExtra(_ nome: String) -> some View {
+        switch nome {
+        case "cartoes": NavigationStack { CartoesTela() }
+        case "limites": NavigationStack { LimitesTela() }
+        case "metas": NavigationStack { MetasTela() }
+        case "ajustes": AjustesTela()
+        case "sino": AlertasTela()
+        case "replicar": ReplicarTela(mes: Dia.hoje.mesAno)
+        case "gravar": VozTela(pedido: .gravar)
+        case "novogasto": GastoFormulario(edicao: Edicao(Gasto(nome: "Mercado", valor: 5_090, dia: .hoje, forma: .credito, parcelas: 3), novo: true))
+        default: EmptyView()
+        }
     }
 
     static func loja() throws -> Loja {

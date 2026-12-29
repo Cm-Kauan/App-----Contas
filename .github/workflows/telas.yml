@@ -3,14 +3,12 @@
 name: Fotos das telas
 
 on:
+  push:
+    branches: [fotos]
   workflow_dispatch:
-    inputs:
-      telas:
-        description: "Lista nome=argumentos, separada por ;"
-        default: "entradas=-aba entradas;contas=-aba contas;gastos=-aba gastos"
 
 permissions:
-  contents: read
+  contents: write
 
 env:
   DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
@@ -33,10 +31,13 @@ jobs:
         run: |
           set -o pipefail
           xcodebuild build -project AppFinancas.xcodeproj -scheme AppFinancas -configuration Debug \
-            -destination "id=$ID" -derivedDataPath build/dd CODE_SIGNING_ALLOWED=NO | grep -E 'error:|BUILD'
+            -destination "id=$ID" -derivedDataPath build/dd CODE_SIGNING_ALLOWED=NO > build.log 2>&1 || {
+            e=$(grep 'error:' build.log | sort -u | head -40); echo "::error::${e//$'\n'/%0A}"; exit 1; }
       - name: Fotografar
         env:
-          TELAS: ${{ inputs.telas }}
+          # nome=argumentos, separados por ponto e vírgula
+          TELAS: >-
+            01-resumo=-aba resumo;02-entradas=-aba entradas;03-contas=-aba contas;04-gastos=-aba gastos;05-mais=-aba mais;06-tarefas=-area tarefas;07-voz=-frase "Hoje eu gastei 50 reais no mercado, recebi um freelance de 80 reais e cortei o cabelo, 35 reais";08-vazio=-vazio sim;09-resumo-escuro=-aba resumo -escuro;10-gastos-escuro=-aba gastos -escuro;11-resumo-letra=-aba resumo -letragrande;12-contas-letra=-aba contas -letragrande;13-cartoes=-aba mais -tela cartoes;14-limites=-aba mais -tela limites;15-metas=-aba mais -tela metas;16-ajustes=-tela ajustes;17-sino=-tela sino;18-replicar=-tela replicar;19-gravar=-tela gravar;20-novo-gasto=-aba gastos -tela novogasto
         run: |
           mkdir -p fotos
           xcrun simctl bootstatus "$ID" -b > /dev/null
@@ -48,8 +49,8 @@ jobs:
             case "$args" in *-escuro*) xcrun simctl ui "$ID" appearance dark;; *) xcrun simctl ui "$ID" appearance light;; esac
             case "$args" in *-letragrande*) xcrun simctl ui "$ID" content_size accessibility-large;; *) xcrun simctl ui "$ID" content_size large;; esac
             xcrun simctl terminate "$ID" $APP 2>/dev/null || true
-            xcrun simctl launch "$ID" $APP -demonstracao $args -AppleLanguages "(pt-BR)" -AppleLocale pt_BR
-            sleep 6
+            eval "xcrun simctl launch \"\$ID\" $APP -demonstracao $args -AppleLanguages '(pt-BR)' -AppleLocale pt_BR"
+            sleep 5
             xcrun simctl io "$ID" screenshot "fotos/$nome.png"
             xcrun simctl spawn "$ID" launchctl list | grep -q "$APP" || echo "::error::O app fechou na tela $nome"
           done
@@ -60,8 +61,12 @@ jobs:
           done
           xcrun simctl io "$ID" screenshot fotos/banco-real.png
           cp ~/Library/Logs/DiagnosticReports/AppFinancas* fotos/ 2>/dev/null || true
-      - uses: actions/upload-artifact@v4
-        with:
-          name: fotos
-          path: fotos
-          retention-days: 14
+      - name: Publicar as fotos
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for f in fotos/*.png; do sips -Z 1100 "$f" >/dev/null; done
+          zip -qr fotos.zip fotos
+          gh release view fotos >/dev/null 2>&1 || gh release create fotos --prerelease --title "Fotos do simulador" --notes "Telas com dados fictícios, para conferência."
+          gh release upload fotos fotos.zip --clobber
