@@ -1,16 +1,50 @@
-import FinancasCore
 import SwiftUI
 
 @main
 struct AppFinancasApp: App {
+    @State private var abertura = Abertura()
+
     var body: some Scene {
         WindowGroup {
-            VStack(spacing: 12) {
-                Image(systemName: "checkmark.seal.fill").font(.system(size: 64)).foregroundStyle(.green)
-                Text("Olá!").font(.largeTitle.bold())
-                Text("\(AppInfo.nome) está instalado.")
-                Text("Teste: \(Dinheiro.formatar(123_456))").foregroundStyle(.secondary)
+            switch abertura.resultado {
+            case .success(let loja):
+                Raiz().environment(loja).environment(abertura.navegador).tint(Cor.destaque)
+            case .failure(let erro):
+                FalhaAoAbrir(erro: erro) { abertura = Abertura() }
             }
+        }
+    }
+}
+
+/// Tenta abrir o banco. Se falhar, os dados NÃO são apagados: a tela explica o que fazer.
+@MainActor
+struct Abertura {
+    let resultado: Result<Loja, Error>
+    let navegador = Navegador()
+
+    init() {
+        #if targetEnvironment(simulator)
+        if Demonstracao.ativa {
+            resultado = Result { try Demonstracao.loja() }
+            Demonstracao.posicionar(navegador)
+            return
+        }
+        #endif
+        resultado = Result { try Loja() }
+    }
+}
+
+struct FalhaAoAbrir: View {
+    let erro: Error
+    let tentar: () -> Void
+
+    var body: some View {
+        ContentUnavailableView {
+            Label("Não foi possível abrir seus dados", systemImage: "externaldrive.badge.exclamationmark")
+        } description: {
+            Text("Seus dados não foram apagados. Libere espaço no iPhone, feche o app e abra de novo. Se continuar, instale por cima a versão mais recente, sem apagar o app.\n\nDetalhe técnico: \(erro.localizedDescription)")
+        } actions: {
+            Button("Tentar de novo", action: tentar).buttonStyle(.borderedProminent)
         }
     }
 }
