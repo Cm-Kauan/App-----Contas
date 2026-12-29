@@ -35,6 +35,9 @@ struct ResumoTela: View {
             .padding(.vertical, 8)
         }
         .scrollDismissesKeyboard(.interactively)
+        #if targetEnvironment(simulator)
+        .defaultScrollAnchor(Demonstracao.argumento("fim") == nil ? .top : .bottom)
+        #endif
         .background(Cor.fundo)
         .sheet(isPresented: $replicando) { ReplicarTela(mes: mes) }
     }
