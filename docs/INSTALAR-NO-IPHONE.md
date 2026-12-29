@@ -8,7 +8,6 @@ Abra o PowerShell na pasta do projeto e rode:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File scripts\preparar-pc.ps1
-gh auth login
 ```
 
 Clique em **Sim** no aviso de administrador. O script instala o que falta e mostra uma conferência no final.
