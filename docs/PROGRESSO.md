@@ -38,6 +38,7 @@ Se a sessão cair, leia este arquivo e continue pela seção "Situação".
 - Além do pedido: o fluxo "Fotos das telas" abre o app no simulador do GitHub, com dados fictícios, e fotografa as telas. Ajuda a achar erros, mas **não vale como teste no iPhone**.
 
 ### PC
+- O repositório se chama `App-----Contas` (criado à mão), e não `app-financas`. A pasta local continua `app-financas`.
 - O login do GitHub CLI não funcionou. Por isso o `.ipa` é publicado pelo próprio GitHub Actions em Releases, e o script baixa de lá sem login. O envio do código usa o login que o Git já tinha.
 - O Sideloadly não assina o instalador. O script baixa de `sideloadly.io` e só abre depois de o Windows Defender aprovar. O pacote do winget é de terceiros e está desatualizado (0.60 contra 0.80 no site).
 - O iTunes do winget não trouxe o serviço "Apple Mobile Device"; ele é instalado pelo pacote `Apple.AppleMobileDeviceSupport`.
