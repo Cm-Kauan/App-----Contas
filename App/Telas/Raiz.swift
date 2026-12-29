@@ -10,6 +10,7 @@ struct Raiz: View {
             Cabecalho()
             if navegador.area == .financeiro {
                 TabView(selection: $navegador.aba) {
+                    Tab("Resumo", systemImage: "chart.pie", value: Aba.resumo) { ResumoTela() }
                     Tab("Entradas", systemImage: "arrow.down.circle", value: Aba.entradas) { EntradasTela() }
                     Tab("Contas", systemImage: "calendar", value: Aba.contas) { ContasTela() }
                     Tab("Gastos", systemImage: "cart", value: Aba.gastos) { GastosTela() }
