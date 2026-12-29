@@ -64,7 +64,7 @@ struct CartelaDisponivel: View {
                     RoundedRectangle(cornerRadius: 3).fill(f.cor).frame(width: 12, height: 12).accessibilityHidden(true)
                     Text(f.nome)
                     Spacer()
-                    Text(Dinheiro.formatar(f.valor)).monospacedDigit()
+                    Text(Dinheiro.formatar(f.valor)).monospacedDigit().lineLimit(1).fixedSize()
                 }
                 .font(.subheadline)
                 .accessibilityElement(children: .combine)
@@ -127,7 +127,7 @@ struct CartelaEvolucao: View {
                 }
             }
             .chartXScale(domain: 1...max(pontos.count, 2))
-            .chartXAxis { AxisMarks(values: [1, 5, 10, 15, 20, 25, 30]) }
+            .chartXAxis { AxisMarks(values: [1, 5, 10, 15, 20, 25]) }
             .chartYAxis {
                 AxisMarks(position: .leading, values: .automatic(desiredCount: 4)) { v in
                     AxisGridLine()
