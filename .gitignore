@@ -7,3 +7,7 @@ entrega/
 *.ipa
 .vscode/
 .swiftpm/
+
+# O Sideloadly pode gravar logs com dados da conta
+sideloadly*
+*.log
