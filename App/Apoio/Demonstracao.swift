@@ -37,7 +37,8 @@ enum Demonstracao {
     }
 
     static func loja() throws -> Loja {
-        let loja = try Loja(soNaMemoria: true)
+        // "-gravar sim" usa o banco de verdade do simulador, para testar se os dados sobrevivem ao fechar o app.
+        let loja = try Loja(soNaMemoria: argumento("gravar") == nil)
         if argumento("vazio") == nil { loja.alterar { $0 = exemplo() } }
         return loja
     }
