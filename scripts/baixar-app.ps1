@@ -18,10 +18,10 @@ $versao = if ($Fase) { $Fase } elseif ($Widget) { 'ultima-widget' } else { 'ulti
 $nome = if ($versao -eq 'ultima') { 'AppFinancas.ipa' } else { "AppFinancas-$versao.ipa" }
 $arquivo = Join-Path $entrega $nome
 $parcial = "$arquivo.parcial"
-$url = "https://github.com/Cm-Kauan/app-financas/releases/download/$versao/AppFinancas.ipa"
+$url = "https://github.com/Cm-Kauan/App-----Contas/releases/download/$versao/AppFinancas.ipa"
 
 try { Invoke-WebRequest -Uri $url -OutFile $parcial -UseBasicParsing }
-catch { throw "Não foi possível baixar '$versao'. Confira a internet e as versões em https://github.com/Cm-Kauan/app-financas/releases ($($_.Exception.Message))" }
+catch { throw "Não foi possível baixar '$versao'. Confira a internet e as versões em https://github.com/Cm-Kauan/App-----Contas/releases ($($_.Exception.Message))" }
 Move-Item $parcial $arquivo -Force
 Write-Host "Pronto: $arquivo"
 if ($SemAbrir) { return }
