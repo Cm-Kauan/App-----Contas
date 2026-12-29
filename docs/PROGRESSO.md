@@ -8,7 +8,7 @@ Se a sessão cair, leia este arquivo e continue pela seção "Situação".
 |---|---|---|---|
 | 0 a 7 | sim | Releases `fase-0` a `fase-7` | não |
 | 8 (acabamento) | sim | Release `fase-8` | não |
-| 9 (versão final) | sim | Release `ultima` | não |
+| 9 (versão final) | sim | Releases `fase-9` e `ultima` | não |
 | 9 (widget experimental) | sim, na branch `widget` | Release `ultima-widget` | não |
 
 **Próximo passo:** testar no iPhone, seguindo `docs/TESTES.md`, e corrigir o que falhar.
@@ -19,6 +19,7 @@ Se a sessão cair, leia este arquivo e continue pela seção "Situação".
 - **Só o iPhone mostra:** instalação, microfone, transcrição, IA, Face ID, notificações, atalho, arquivos de backup e widget.
 
 ### Pendências conhecidas
+- **Tela branca ao abrir, só no simulador:** em algumas aberturas direto na aba Mais, a foto aos 5 segundos saiu branca. Em 15 aberturas medidas foi 1 vez, e aos 20 segundos a tela estava normal. Parece lentidão do simulador, mas a causa não foi provada. No iPhone o app sempre abre no Resumo, que nunca saiu em branco. Conferir no teste 0.3.
 - O widget depende de o Sideloadly aceitar App Group com Apple ID gratuito. Se não funcionar, basta ignorar a branch: a `main` não depende dela.
 - Com o widget, o valor disponível aparece na Tela de Início mesmo com o Face ID do app ativo.
 
