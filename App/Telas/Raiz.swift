@@ -14,6 +14,7 @@ struct Raiz: View {
                     Tab("Entradas", systemImage: "arrow.down.circle", value: Aba.entradas) { EntradasTela() }
                     Tab("Contas", systemImage: "calendar", value: Aba.contas) { ContasTela() }
                     Tab("Gastos", systemImage: "cart", value: Aba.gastos) { GastosTela() }
+                    Tab("Mais", systemImage: "ellipsis.circle", value: Aba.mais) { MaisTela() }
                 }
             } else {
                 ListaVazia(icone: "checklist", titulo: "Tarefas", explicacao: "Esta área chega na fase 7.")
