@@ -59,6 +59,12 @@ public struct UsoDoLimite: Identifiable, Hashable, Sendable {
     public let usado: Int
     public let limite: Int
 
+    public init(categoria: Categoria, usado: Int, limite: Int) {
+        self.categoria = categoria
+        self.usado = usado
+        self.limite = limite
+    }
+
     public var id: UUID { categoria.id }
     public var porcentagem: Int { limite > 0 ? usado * 100 / limite : 0 }
     public var situacao: SituacaoDoLimite {
