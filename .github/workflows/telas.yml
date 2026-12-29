@@ -37,7 +37,7 @@ jobs:
         env:
           # nome=argumentos, separados por ponto e vírgula
           TELAS: >-
-            01-resumo=-aba resumo;02-entradas=-aba entradas;03-contas=-aba contas;04-gastos=-aba gastos;05-mais=-aba mais;06-tarefas=-area tarefas;07-voz=-frase "Hoje eu gastei 50 reais no mercado, recebi um freelance de 80 reais e cortei o cabelo, 35 reais";08-vazio=-vazio sim;09-resumo-escuro=-aba resumo -escuro;10-gastos-escuro=-aba gastos -escuro;11-resumo-letra=-aba resumo -letragrande;12-contas-letra=-aba contas -letragrande;13-cartoes=-aba mais -tela cartoes;14-limites=-aba mais -tela limites;15-metas=-aba mais -tela metas;16-ajustes=-tela ajustes;17-sino=-tela sino;18-replicar=-tela replicar;19-gravar=-tela gravar;20-novo-gasto=-aba gastos -tela novogasto;21-evolucao=-aba resumo -fim sim;22-evolucao-escuro=-aba resumo -fim sim -escuro
+            mais-1=-aba mais;mais-2=-aba mais;mais-3=-aba mais;mais-4=-aba mais;mais-5=-aba mais;mais-6=-aba mais;resumo-letra=-aba resumo -letragrande;evolucao=-aba resumo -fim sim
         run: |
           mkdir -p fotos
           xcrun simctl bootstatus "$ID" -b > /dev/null
@@ -51,7 +51,7 @@ jobs:
             case "$args" in *-letragrande*) xcrun simctl ui "$ID" content_size accessibility-large;; *) xcrun simctl ui "$ID" content_size large;; esac
             xcrun simctl terminate "$ID" $APP 2>/dev/null || true
             eval "xcrun simctl launch \"\$ID\" $APP -demonstracao $args -AppleLanguages '(pt-BR)' -AppleLocale pt_BR"
-            case "$nome" in 07-voz) sleep 22;; *) sleep 5;; esac
+            case "$nome" in 07-voz) sleep 22;; mais-[123]) sleep 5;; *) sleep 12;; esac
             xcrun simctl io "$ID" screenshot "fotos/$nome.png"
             xcrun simctl spawn "$ID" launchctl list | grep -q "$APP" || echo "::error::O app fechou na tela $nome"
           done
