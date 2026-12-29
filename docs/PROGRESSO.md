@@ -61,7 +61,7 @@ Se a sessão cair, leia este arquivo e continue pela seção "Situação".
 - Além do pedido: o fluxo "Fotos das telas" abre o app no simulador do GitHub, com dados fictícios, e fotografa as telas. Ajuda a achar erros, mas **não vale como teste no iPhone**.
 
 ### Compilação
-- Xcode 26.6 fixado, em `macos-26`. Os testes rodam em Linux, porque as máquinas Mac do GitHub costumam ter fila. Quando uma compilação aparece como "cancelada" sem começar, é essa fila: basta enviar de novo.
+- Xcode 26.6 fixado, em `macos-26`. Os testes rodam em Linux, porque as máquinas Mac do GitHub costumam ter fila. Quando uma compilação aparece como "cancelada" sem começar, é essa fila: o fluxo "Repetir compilação" tenta de novo sozinho, por até umas 15 horas. Não é preciso enviar outro commit.
 - Para atualizar as fotos das telas, envie o código para a branch `fotos`. O resultado sai na Release `fotos`.
 
 ### PC

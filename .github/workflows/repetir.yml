@@ -1,0 +1,60 @@
+# Repete a compilação quando o GitHub não tem um Mac livre. Não repete erros do código nem cancelamentos manuais.
+name: Repetir compilação
+
+on:
+  workflow_run:
+    workflows: [Compilar]
+    types: [completed]
+  # Usado pelo próprio fluxo para continuar, porque cada execução dura no máximo 6 horas.
+  workflow_dispatch:
+    inputs:
+      execucao:
+        description: Número da execução que ficou na fila
+        required: true
+      rodada:
+        description: De 1 a 3
+        default: "1"
+
+permissions:
+  actions: write
+  contents: read
+
+concurrency:
+  group: repetir-${{ inputs.execucao || github.event.workflow_run.id }}
+
+jobs:
+  repetir:
+    # As novas tentativas são acompanhadas pelo laço abaixo, e não por outro disparo.
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'failure' && github.event.workflow_run.run_attempt == 1)
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      ID: ${{ inputs.execucao || github.event.workflow_run.id }}
+      RODADA: ${{ inputs.rodada || '1' }}
+    steps:
+      - name: Repetir até conseguir um Mac
+        run: |
+          run="repos/$GH_REPO/actions/runs/$ID"
+          while true; do
+            IFS=$'\t' read -r situacao tentativa ref sha < <(gh api "$run" --jq '[.conclusion, .run_attempt, .head_branch, .head_sha] | @tsv')
+            if [ "$situacao" = success ]; then echo "Compilou na tentativa $tentativa."; exit 0; fi
+            # Fila = uma parte cancelada sem nenhum passo executado, e nenhuma parte com erro.
+            fila=$(gh api "$run/jobs" --jq '([.jobs[] | select(.conclusion == "cancelled" and (.steps | length) == 0)] | length > 0) and all(.jobs[]; .conclusion != "failure")')
+            if [ "$situacao" != failure ] || [ "$fila" != true ]; then echo "Não foi falta de Mac ($situacao). Nada a repetir."; exit 0; fi
+            # Repetir um commit antigo publicaria uma versão velha por cima da nova.
+            if [ "$(gh api "repos/$GH_REPO/commits/$ref" --jq .sha)" != "$sha" ]; then echo "Já existe um commit mais novo em $ref."; exit 0; fi
+
+            if [ "$SECONDS" -gt 17400 ]; then
+              if [ "$RODADA" -ge 3 ]; then echo "::error::Sem Mac livre depois de 3 rodadas. Repita mais tarde em Re-run failed jobs."; exit 1; fi
+              gh workflow run repetir.yml -f execucao="$ID" -f rodada=$((RODADA + 1))
+              exit 0
+            fi
+            sleep 600
+            gh run rerun "$ID" --failed
+            echo "Tentativa $((tentativa + 1)) pedida às $(date -u +%H:%M) UTC."
+            until gh api "$run" --jq "select(.run_attempt > $tentativa and .status == \"completed\") | .id" | grep -q .; do sleep 60; done
+          done
