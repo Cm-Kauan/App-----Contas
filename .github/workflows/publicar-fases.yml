@@ -1,0 +1,36 @@
+# Publica em Releases o .ipa das fases que compilaram e passaram nos testes, sem compilar de novo.
+name: Publicar fases
+
+on:
+  push:
+    branches: [publicar]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - run: |
+          falhou=0
+          for tag in $(git tag -l 'fase-*'); do
+            if gh release view "$tag" --json assets --jq '.assets[].name' 2>/dev/null | grep -q ipa; then echo "$tag: já publicada"; continue; fi
+            id=$(gh run list --workflow compilar.yml --branch "$tag" --limit 1 --json databaseId --jq '.[0].databaseId')
+            ok=$(gh api "repos/$GH_REPO/actions/runs/$id/jobs" --jq '[.jobs[] | select((.name=="testes" or .name=="ipa") and .conclusion=="success")] | length')
+            if [ "$ok" != 2 ]; then echo "::warning::$tag ainda não foi aprovada"; continue; fi
+            rm -rf baixado; gh run download "$id" --name AppFinancas-ipa --dir baixado
+            nota="Compila e passa nos testes automáticos. Commit $(git rev-parse --short "$tag^{commit}"). Como instalar: docs/INSTALAR-NO-IPHONE.md"
+            erro=$( { gh release view "$tag" >/dev/null 2>&1 || gh release create "$tag" --verify-tag --title "$tag" --notes "$nota" --latest=false; } 2>&1 \
+              && gh release upload "$tag" baixado/AppFinancas.ipa --clobber 2>&1 ) || { echo "::error::$tag: $erro"; falhou=1; continue; }
+            echo "$tag: publicada"
+          done
+          exit $falhou

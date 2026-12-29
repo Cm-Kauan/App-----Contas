@@ -42,16 +42,16 @@ struct TarefasTela: View {
                 loja.alterar { $0.tarefas.salvar(mudada) }
             } label: {
                 Image(systemName: t.concluida ? "checkmark.circle.fill" : "circle").font(.title2)
-                    .foregroundStyle(t.concluida ? Cor.entrada : .secondary)
+                    .foregroundStyle(t.concluida ? Cor.entrada : Color.secondary)
                     .frame(minWidth: 44, minHeight: 44)
             }
             .accessibilityLabel(t.concluida ? "Reabrir \(t.titulo)" : "Concluir \(t.titulo)")
 
             Button { editando = Edicao(t, novo: false) } label: {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(t.titulo).strikethrough(t.concluida).foregroundStyle(t.concluida ? .secondary : .primary)
+                    Text(t.titulo).strikethrough(t.concluida).foregroundStyle(t.concluida ? Color.secondary : Color.primary)
                     if let detalhe = detalhe(t) {
-                        Text(detalhe.texto).font(.caption).foregroundStyle(detalhe.atrasada ? Cor.saida : .secondary)
+                        Text(detalhe.texto).font(.caption).foregroundStyle(detalhe.atrasada ? Cor.saida : Color.secondary)
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)

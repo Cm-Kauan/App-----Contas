@@ -83,17 +83,33 @@ enum ExtratorDeLancamentos {
         }
     }
 
-    /// Se a IA demorar mais de 15 segundos ou falhar, seguimos sem ela.
+    /// Se a IA demorar mais de 15 segundos ou falhar, seguimos sem ela. A corrida é entre tarefas soltas
+    /// de propósito: um grupo de tarefas esperaria a IA terminar mesmo depois do prazo.
     private static func comTempoLimite(_ trabalho: @escaping @Sendable () async throws -> [LancamentoInterpretado]) async -> [LancamentoInterpretado]? {
-        await withTaskGroup(of: [LancamentoInterpretado]?.self) { grupo in
-            grupo.addTask { try? await trabalho() }
-            grupo.addTask {
+        await withCheckedContinuation { c in
+            let resposta = PrimeiraResposta(c)
+            let ia = Task.detached { resposta.responder(try? await trabalho()) }
+            Task.detached {
                 try? await Task.sleep(for: .seconds(15))
-                return nil
+                resposta.responder(nil)
+                ia.cancel()
             }
-            let primeiro = await grupo.next() ?? nil
-            grupo.cancelAll()
-            return primeiro
+        }
+    }
+
+    /// Entrega só a primeira resposta que chegar.
+    private final class PrimeiraResposta: @unchecked Sendable {
+        private let trava = NSLock()
+        private var continuacao: CheckedContinuation<[LancamentoInterpretado]?, Never>?
+
+        init(_ c: CheckedContinuation<[LancamentoInterpretado]?, Never>) { continuacao = c }
+
+        func responder(_ r: [LancamentoInterpretado]?) {
+            trava.lock()
+            let c = continuacao
+            continuacao = nil
+            trava.unlock()
+            c?.resume(returning: r)
         }
     }
 }
