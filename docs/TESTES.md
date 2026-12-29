@@ -8,6 +8,7 @@ Releases do GitHub: instalar uma fase anterior ajuda a descobrir onde o erro com
 ## 0. Instalação (fase 0)
 - [ ] 0.1 O Sideloadly instala o `.ipa` e o app abre.
 - [ ] 0.2 O nome "Meu Financeiro" e o ícone aparecem certos.
+- [ ] 0.3 Feche e abra o app 5 vezes: o Resumo aparece em poucos segundos, sem ficar em uma tela branca.
 
 ## 1. Contas (fase 1)
 As contas são testadas automaticamente a cada compilação. No iPhone, confira pelo item 4.1.
@@ -67,3 +68,17 @@ As contas são testadas automaticamente a cada compilação. No iPhone, confira 
 - [ ] 8.3 Ligue o VoiceOver e adicione um gasto.
 - [ ] 8.4 No app Atalhos, rode "Falar lançamento". O app abre já gravando. Dá para colocar no Botão de Ação.
 - [ ] 8.5 Com o Face ID ativo, o atalho só grava depois de desbloquear.
+
+## 9. Widget (fase 9) — experimental, por último
+É outro arquivo. Faça um backup antes e instale por cima:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\baixar-app.ps1 -Widget
+```
+
+- [ ] 9.1 O Sideloadly instala sem erro. Se reclamar de "App Group" ou de extensão, pare aqui: o widget não funciona com a sua conta.
+- [ ] 9.2 Abra o app uma vez e adicione o widget "Disponível do mês" à Tela de Início.
+- [ ] 9.3 O valor é igual ao do Resumo e muda quando você lança um gasto.
+- [ ] 9.4 Se o widget só mostrar "Abra o app para atualizar", o compartilhamento não foi permitido.
+
+Para voltar à versão normal, rode `baixar-app.ps1` sem `-Widget` e instale por cima. Os dados continuam.

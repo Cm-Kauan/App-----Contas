@@ -24,7 +24,9 @@ jobs:
           falhou=0
           for tag in $(git tag -l 'fase-*'); do
             if gh release view "$tag" --json assets --jq '.assets[].name' 2>/dev/null | grep -q ipa; then echo "$tag: já publicada"; continue; fi
-            id=$(gh run list --workflow compilar.yml --branch "$tag" --limit 1 --json databaseId --jq '.[0].databaseId')
+            # O mesmo commit pode ter sido aprovado pela main, mesmo que a tag tenha ficado presa na fila.
+            id=$(gh run list --workflow compilar.yml --commit "$(git rev-parse "$tag^{commit}")" --status success --limit 1 --json databaseId --jq '.[0].databaseId // empty')
+            [ -n "$id" ] || id=$(gh run list --workflow compilar.yml --branch "$tag" --limit 1 --json databaseId --jq '.[0].databaseId')
             ok=$(gh api "repos/$GH_REPO/actions/runs/$id/jobs" --jq '[.jobs[] | select((.name=="testes" or .name=="ipa") and .conclusion=="success")] | length')
             # Se só os testes não rodaram, vale a aprovação de outra fase com o FinancasCore idêntico.
             if [ "$ok" = 1 ] && [ "$(gh api "repos/$GH_REPO/actions/runs/$id/jobs" --jq '.jobs[] | select(.name=="ipa") | .conclusion')" = success ]; then

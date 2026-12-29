@@ -4,12 +4,24 @@ Se a sessão cair, leia este arquivo e continue pela seção "Situação".
 
 ## Situação
 
-| Fase | Código | Compila no GitHub | Validado no iPhone |
+| Fase | Compila e passa nos testes | `.ipa` guardado | Validado no iPhone |
 |---|---|---|---|
-| 0 a 8 | escrito, em commits locais | aguardando o repositório | não |
-| 9 (widget) | não começou | — | — |
+| 0 a 7 | sim | Releases `fase-0` a `fase-7` | não |
+| 8 (acabamento) | sim | Release `fase-8` | não |
+| 9 (versão final) | sim | Releases `fase-9` e `ultima` | não |
+| 9 (widget experimental) | sim, na branch `widget` | Release `ultima-widget` | não |
 
-**Próximo passo:** com o repositório criado, publicar uma fase por vez e criar as tags.
+**Próximo passo:** testar no iPhone, seguindo `docs/TESTES.md`, e corrigir o que falhar.
+
+### O que cada verificação cobre
+- **Testes automáticos:** contas, faturas, parcelas, replicação, backup e interpretador. Não abrem o app.
+- **Fotos no simulador do GitHub:** as telas abrem, claras, escuras e com letra grande, e os dados continuam depois de fechar o app.
+- **Só o iPhone mostra:** instalação, microfone, transcrição, IA, Face ID, notificações, atalho, arquivos de backup e widget.
+
+### Pendências conhecidas
+- **Tela branca ao abrir, só no simulador:** em algumas aberturas direto na aba Mais, a foto aos 5 segundos saiu branca. Em 15 aberturas medidas foi 1 vez, e aos 20 segundos a tela estava normal. Parece lentidão do simulador, mas a causa não foi provada. No iPhone o app sempre abre no Resumo, que nunca saiu em branco. Conferir no teste 0.3.
+- O widget depende de o Sideloadly aceitar App Group com Apple ID gratuito. Se não funcionar, basta ignorar a branch: a `main` não depende dela.
+- Com o widget, o valor disponível aparece na Tela de Início mesmo com o Face ID do app ativo.
 
 ## Decisões
 
@@ -36,6 +48,10 @@ Se a sessão cair, leia este arquivo e continue pela seção "Situação".
 - O banco tem esquema versionado (`EsquemaV1`). Toda mudança exige um `EsquemaV2` com migração.
 - Nenhuma biblioteca externa.
 - Além do pedido: o fluxo "Fotos das telas" abre o app no simulador do GitHub, com dados fictícios, e fotografa as telas. Ajuda a achar erros, mas **não vale como teste no iPhone**.
+
+### Compilação
+- Xcode 26.6 fixado, em `macos-26`. Os testes rodam em Linux, porque as máquinas Mac do GitHub costumam ter fila. Quando uma compilação aparece como "cancelada" sem começar, é essa fila: basta enviar de novo.
+- Para atualizar as fotos das telas, envie o código para a branch `fotos`. O resultado sai na Release `fotos`.
 
 ### PC
 - O repositório se chama `App-----Contas` (criado à mão), e não `app-financas`. A pasta local continua `app-financas`.
