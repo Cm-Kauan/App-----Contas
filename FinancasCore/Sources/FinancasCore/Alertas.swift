@@ -22,7 +22,7 @@ extension DadosFinanceiros {
             if dia < hoje { return "Atrasado desde \(dia.textoCurto)" }
             if dia == hoje { return "\(verbo) hoje" }
             if dia == hoje.somando(dias: 1) { return "\(verbo) amanhã" }
-            return "\(verbo) em \(dia.textoCurto)"
+            return verbo == "Para" ? "Para \(dia.textoCurto)" : "\(verbo) em \(dia.textoCurto)"
         }
 
         for c in contasFixas where !c.pago && c.vencimento >= inicio && c.vencimento <= fim {

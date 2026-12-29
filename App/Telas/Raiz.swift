@@ -81,6 +81,7 @@ struct Cabecalho: View {
 /// "2026 ▾   Agosto | Setembro | Outubro"
 struct SeletorDeMes: View {
     @Binding var mes: MesAno
+    @Environment(\.dynamicTypeSize) private var tamanho
 
     var body: some View {
         HStack(spacing: 6) {
@@ -91,7 +92,7 @@ struct SeletorDeMes: View {
                 Button("Ir para o mês atual", systemImage: "calendar") { mes = Dia.hoje.mesAno }
             } label: {
                 Label(String(mes.ano), systemImage: "chevron.down")
-                    .labelStyle(AnoComSeta()).font(.subheadline.weight(.semibold))
+                    .labelStyle(AnoComSeta()).font(.subheadline.weight(.semibold)).lineLimit(1).fixedSize()
                     .padding(.horizontal, 10).padding(.vertical, 8)
                     .background(Cor.cartao, in: .capsule)
             }
@@ -111,13 +112,19 @@ struct SeletorDeMes: View {
             .accessibilityLabel("Mês escolhido: \(mes.nomeComAno)")
             vizinho(mes.proximo, dica: "Próximo mês")
         }
+        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
     }
 
     private func vizinho(_ outro: MesAno, dica: String) -> some View {
         Button { mes = outro } label: {
-            Text(outro.nome).font(.subheadline).lineLimit(1).minimumScaleFactor(0.6)
+            Group {
+                // Com letras muito grandes não cabem três nomes: os vizinhos viram setas.
+                if tamanho.isAccessibilitySize { Image(systemName: outro < mes ? "chevron.left" : "chevron.right") }
+                else { Text(outro.nome).lineLimit(1).minimumScaleFactor(0.6) }
+            }
+                .font(.subheadline)
                 .foregroundStyle(.secondary)
-                .frame(maxWidth: .infinity).padding(.vertical, 8).contentShape(.rect)
+                .frame(maxWidth: tamanho.isAccessibilitySize ? 44 : .infinity).padding(.vertical, 8).contentShape(.rect)
         }
         .buttonStyle(.plain)
         .accessibilityLabel("\(dica): \(outro.nomeComAno)")

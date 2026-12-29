@@ -79,7 +79,10 @@ struct BotaoSituacao: View {
 
     var body: some View {
         Button(action: acao) {
-            Label(feito ? textoFeito : textoPendente, systemImage: feito ? "checkmark.circle.fill" : "clock")
+            HStack(spacing: 4) {
+                Image(systemName: feito ? "checkmark.circle.fill" : "clock")
+                Text(feito ? textoFeito : textoPendente)
+            }
                 .font(.caption.weight(.semibold))
                 .lineLimit(1)
                 .padding(.horizontal, 10)
@@ -115,8 +118,8 @@ struct LinhaDeLista<Extra: View>: View {
                 HStack(spacing: 12) {
                     IconeRedondo(icone: icone, cor: cor)
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(titulo).font(.body.weight(.medium)).foregroundStyle(.primary)
-                        Text(detalhe).font(.caption).foregroundStyle(.secondary)
+                        Text(titulo).font(.body.weight(.medium)).foregroundStyle(Color.primary)
+                        Text(detalhe).font(.caption).foregroundStyle(Color.secondary)
                     }
                     .multilineTextAlignment(.leading)
                     if !grande { Spacer(minLength: 4) }
@@ -136,6 +139,7 @@ struct LinhaDeLista<Extra: View>: View {
             }
         }
         .padding(.vertical, 4)
+        .alignmentGuide(.listRowSeparatorLeading) { _ in 0 }
     }
 }
 
@@ -153,12 +157,16 @@ struct Rodape: View {
     @Environment(\.dynamicTypeSize) private var tamanho
 
     var body: some View {
-        let arranjo = tamanho.isAccessibilitySize
-            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 6)) : AnyLayout(HStackLayout(spacing: 8))
+        // Com letras muito grandes, uma linha por total, para não cobrir a lista.
+        let grande = tamanho.isAccessibilitySize
+        let arranjo = grande ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2)) : AnyLayout(HStackLayout(spacing: 8))
+        let interno = grande ? AnyLayout(HStackLayout(spacing: 8)) : AnyLayout(VStackLayout(alignment: .leading, spacing: 2))
         arranjo {
             ForEach(itens) { item in
-                VStack(alignment: .leading, spacing: 2) {
+                interno {
                     Label(item.titulo, systemImage: item.icone).font(.caption).foregroundStyle(item.cor)
+                        .lineLimit(1).minimumScaleFactor(0.6)
+                    if grande { Spacer(minLength: 0) }
                     Text(Dinheiro.formatar(item.valor)).font(.subheadline.weight(.bold)).monospacedDigit()
                         .lineLimit(1).minimumScaleFactor(0.6)
                 }
@@ -166,6 +174,7 @@ struct Rodape: View {
                 .accessibilityElement(children: .combine)
             }
         }
+        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
         .padding(14)
         .background(Cor.cartao, in: .rect(cornerRadius: 20))
         .shadow(color: .black.opacity(0.08), radius: 8, y: 2)
@@ -288,6 +297,7 @@ extension View {
         listStyle(.insetGrouped)
             .scrollContentBackground(.hidden)
             .background(Cor.fundo)
+            .contentMargins(.top, 8, for: .scrollContent)
             .scrollDismissesKeyboard(.immediately)
     }
 }
