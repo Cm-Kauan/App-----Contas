@@ -38,6 +38,10 @@ Se a sessão cair, leia este arquivo e continue pela seção "Situação".
 - Um cartão com compras não pode ser apagado, para não sumir com lançamentos.
 - A categoria Outros é fixa: recebe os itens das categorias apagadas.
 
+### Relatórios
+- Ideias trazidas do projeto web Gestor-Financias: períodos do calendário, "Para onde foi o dinheiro" e parcelas comprometidas.
+- Somam os mesmos `ResumoMes` da tela Resumo, para os números nunca divergirem. Por isso, uma compra no cartão conta no mês da fatura (no Gestor, conta no mês da compra).
+
 ### Contas fixas automáticas
 - Na primeira abertura de cada mês, as contas fixas do mês anterior são copiadas como pendentes. As entradas continuam manuais, em "Replicar".
 - Cada mês é preparado uma vez só, para uma conta apagada não voltar. Se o mês já foi replicado na mão, nada é acrescentado.

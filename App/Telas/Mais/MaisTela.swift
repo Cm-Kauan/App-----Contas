@@ -21,6 +21,11 @@ struct MaisTela: View {
                             atalho("Limites por categoria", "gauge.with.needle", "laranja", "Avisos em 80% e 100%")
                         }
                     }
+                    Section("Análise") {
+                        NavigationLink { RelatorioTela(mes: navegador.mes, periodo: .trimestre) } label: {
+                            atalho("Relatórios", "chart.bar.xaxis", "indigo", "Trimestre, semestre e ano")
+                        }
+                    }
                     Section("Planejamento") {
                         NavigationLink { MetasTela() } label: {
                             atalho("Metas de economia", "target", "azul", loja.dados.metas.isEmpty ? "Crie sua primeira meta" : "\(loja.dados.metas.count) em andamento")

@@ -42,9 +42,13 @@ As contas são testadas automaticamente a cada compilação. No iPhone, confira 
 
 - [ ] 4.5 Na virada do mês, abra o app: as contas fixas aparecem como pendentes. Apague uma, feche e abra: ela não volta.
 
+- [ ] 4.6 Em Mais > Relatórios, troque entre mês, trimestre, semestre e ano. O relatório de um mês tem os mesmos totais do Resumo.
+- [ ] 4.7 Toque em uma categoria: a soma dos lançamentos é igual ao total dela.
+
 ## 5. Cartão e planejamento (fase 5)
 - [ ] 5.1 Em Mais > Cartões, cadastre um cartão.
 - [ ] 5.2 Compre R$ 100,00 em 3 vezes: 33,34 + 33,33 + 33,33, em três faturas seguidas.
+- [ ] 5.2b Em Cartões, "Já comprometido nas próximas faturas" mostra as parcelas seguintes.
 - [ ] 5.3 A compra não aparece em Gastos variáveis, só na fatura.
 - [ ] 5.4 Defina um limite e passe de 80% e de 100%: o aviso aparece no Resumo.
 - [ ] 5.5 Crie uma meta e confira quanto guardar por mês. Registre um aporte.

@@ -131,7 +131,7 @@ struct CartelaEvolucao: View {
             .chartYAxis {
                 AxisMarks(position: .leading, values: .automatic(desiredCount: 4)) { v in
                     AxisGridLine()
-                    AxisValueLabel { if let n = v.as(Double.self) { Text(curto(n)) } }
+                    AxisValueLabel { if let n = v.as(Double.self) { Text(ValorCurto.texto(n)) } }
                 }
             }
             .chartXSelection(value: $diaTocado)
@@ -168,8 +168,11 @@ struct CartelaEvolucao: View {
 
     /// Só para a posição no gráfico; as contas continuam em centavos.
     private func reais(_ centavos: Int) -> Double { Double(centavos) / 100 }
+}
 
-    private func curto(_ v: Double) -> String {
+/// Valores do eixo dos gráficos: "500", "1,5 mil".
+enum ValorCurto {
+    static func texto(_ v: Double) -> String {
         guard v >= 1000 else { return String(Int(v)) }
         let mil = v / 1000
         return (mil == mil.rounded() ? String(Int(mil)) : String(format: "%.1f", mil).replacingOccurrences(of: ".", with: ",")) + " mil"

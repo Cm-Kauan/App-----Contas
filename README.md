@@ -5,6 +5,7 @@ App de finanças pessoais para iPhone, em português do Brasil. Você fala "gast
 - **Privado:** sem servidor, sem login e sem propaganda. Os dados ficam só no iPhone, a menos que você escolha guardar o backup no iCloud Drive.
 - **Mês a mês:** entradas, contas fixas, gastos variáveis e quanto ainda dá para gastar.
 - **Cartão de crédito:** cada parcela entra na fatura do mês certo. O número do cartão nunca é pedido.
+- **Relatórios:** mês, trimestre, semestre e ano, com comparação e gastos por categoria.
 - **Planejamento:** limites por categoria, metas de economia e registro de investimentos.
 - **Também tem:** tarefas com lembrete, avisos de vencimento, Face ID, contas fixas que se repetem sozinhas, backup automático e exportação em CSV.
 
