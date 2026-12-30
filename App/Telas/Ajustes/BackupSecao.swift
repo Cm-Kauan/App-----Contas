@@ -135,10 +135,18 @@ struct ConfirmarRestauracao: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Cancelar") { fechar() } } }
             .confirmationDialog("Substituir todos os dados?", isPresented: $confirmando, titleVisibility: .visible) {
-                Button("Substituir", role: .destructive) { if loja.alterar({ $0 = resumo.dados }) { fechar() } }
+                Button("Substituir", role: .destructive) { restaurar() }
                 Button("Cancelar", role: .cancel) {}
             }
         }
         .avisoDeErro(naFolha: true)
+    }
+
+    private func restaurar() {
+        guard loja.alterar({ $0 = resumo.dados }) else { return }
+        // O backup automático de hoje, com os dados de antes, continua guardado.
+        BackupAutomatico.comecarArquivoNovo()
+        ContasAutomaticas.recomecar(loja)
+        fechar()
     }
 }

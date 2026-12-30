@@ -9,6 +9,7 @@ struct CartoesTela: View {
 
     var body: some View {
         let faturas = loja.dados.faturas(em: navegador.mes)
+        let proximas = loja.dados.faturasComprometidas(depoisDe: navegador.mes)
         List {
             if faturas.isEmpty {
                 ListaVazia(icone: "creditcard", titulo: "Nenhum cartão",
@@ -16,6 +17,20 @@ struct CartoesTela: View {
                            acao: ("Adicionar cartão", novo))
             }
             ForEach(faturas) { fatura($0) }
+            if !proximas.isEmpty {
+                Section {
+                    ForEach(proximas) { f in
+                        LabeledContent(f.mes.nomeComAno) {
+                            Text(Dinheiro.formatar(f.total)).monospacedDigit().foregroundStyle(.primary)
+                        }
+                    }
+                } header: {
+                    Text("Já comprometido nas próximas faturas")
+                } footer: {
+                    Text("Soma de todos os cartões, só com as compras já lançadas.")
+                }
+                .listRowBackground(Cor.cartao)
+            }
         }
         .listaDoApp()
         .navigationTitle("Cartões")

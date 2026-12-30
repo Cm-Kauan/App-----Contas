@@ -28,6 +28,8 @@ enum Demonstracao {
         case "limites": NavigationStack { LimitesTela() }
         case "metas": NavigationStack { MetasTela() }
         case "ajustes": AjustesTela()
+        case "relatorio": RelatorioFolha(mes: Dia.hoje.mesAno, periodo: .trimestre)
+        case "relatorioano": RelatorioFolha(mes: Dia.hoje.mesAno, periodo: .ano)
         case "sino": AlertasTela()
         case "replicar": ReplicarTela(mes: Dia.hoje.mesAno)
         case "gravar": VozTela(pedido: .gravar)

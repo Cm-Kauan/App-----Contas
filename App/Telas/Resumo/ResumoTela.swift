@@ -5,10 +5,12 @@ struct ResumoTela: View {
     @Environment(Loja.self) private var loja
     @Environment(Navegador.self) private var navegador
     @State private var replicando = false
+    @State private var relatorio = false
 
     var body: some View {
         let mes = navegador.mes
         let resumo = loja.dados.resumo(de: mes)
+        let categorias = loja.dados.saidasPorCategoria(em: mes)
         let limites = loja.dados.usoDosLimites(em: mes).filter { $0.situacao != .tranquilo }
 
         ScrollView {
@@ -24,6 +26,7 @@ struct ResumoTela: View {
                                       variacao: loja.dados.variacaoDasSaidas(em: mes))
                     ForEach(limites) { AvisoDeLimite(uso: $0) }
                     CartelaEvolucao(pontos: loja.dados.evolucao(de: mes))
+                    if !categorias.isEmpty { CartelaMaioresGastos(categorias: categorias) { relatorio = true } }
                 }
                 Button { replicando = true } label: {
                     Label("Replicar \(mes.nome) em \(mes.proximo.nome)", systemImage: "doc.on.doc")
@@ -40,6 +43,7 @@ struct ResumoTela: View {
         #endif
         .background(Cor.fundo)
         .sheet(isPresented: $replicando) { ReplicarTela(mes: mes) }
+        .sheet(isPresented: $relatorio) { RelatorioFolha(mes: mes) }
     }
 }
 

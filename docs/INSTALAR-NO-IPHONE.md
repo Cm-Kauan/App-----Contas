@@ -39,7 +39,7 @@ A pasta `entrega` e o Sideloadly abrem sozinhos.
 
 Com Apple ID gratuito, o app deixa de abrir depois de 7 dias. **Os dados continuam no iPhone.** Para renovar:
 
-1. No app, faça um backup em **Ajustes > Exportar backup** (recomendado).
+1. No app, faça um backup em **Ajustes > Exportar backup** (recomendado). Com o backup automático ativo, basta conferir a data do último.
 2. Repita os passos 2 e 3 acima, com o **mesmo Apple ID**.
 
 Três cuidados para não perder dados:
@@ -48,7 +48,13 @@ Três cuidados para não perder dados:
 - Use sempre o **mesmo Apple ID**.
 - Não mude o **bundle ID** nas opções avançadas do Sideloadly.
 
-O Sideloadly também pode renovar sozinho, se o PC estiver ligado e o iPhone na mesma rede.
+### Deixar o Sideloadly renovar sozinho
+
+Só funciona se a opção de renovação automática (*automatic refresh*) estiver ligada **na hora de instalar**. Para ativar:
+
+1. Conecte o iPhone pelo cabo. No iTunes, abra o iPhone > **Resumo > Opções**, marque **Sincronizar com este iPhone por Wi-Fi** e clique em Aplicar.
+2. No Sideloadly, ligue a renovação automática e instale por cima, com o mesmo Apple ID.
+3. Perto do vencimento, deixe o PC ligado e o iPhone na mesma rede, com a tela acesa. O cabo também serve.
 
 ## Problemas comuns
 

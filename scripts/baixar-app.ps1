@@ -29,5 +29,5 @@ if ($SemAbrir) { return }
 Start-Process explorer.exe "/select,`"$arquivo`""
 $sideloadly = @((Join-Path $env:LOCALAPPDATA 'Sideloadly\sideloadly.exe'), (Join-Path $env:ProgramFiles 'Sideloadly\sideloadly.exe')) |
     Where-Object { Test-Path $_ } | Select-Object -First 1
-if ($sideloadly) { Start-Process $sideloadly; Write-Host 'Arraste o .ipa para o Sideloadly.' }
+if ($sideloadly) { Start-Process $sideloadly -WorkingDirectory (Split-Path $sideloadly); Write-Host 'Arraste o .ipa para o Sideloadly.' }
 else { Write-Host 'Sideloadly não encontrado. Rode scripts\preparar-pc.ps1.' }

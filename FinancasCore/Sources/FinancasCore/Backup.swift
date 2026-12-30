@@ -115,6 +115,28 @@ public enum Backup {
         }
     }
 
+    // MARK: Backup automático
+
+    private static let prefixoAutomatico = "backup-automatico-"
+
+    /// Ex.: backup-automatico-2026-12-29-074512.json. Em ordem alfabética, fica também em ordem de data.
+    public static func nomeAutomatico(em agora: Date, calendario: Calendar = .gregorianoLocal) -> String {
+        let d = Dia(agora, calendario: calendario)
+        let h = calendario.dateComponents([.hour, .minute, .second], from: agora)
+        let hora = [h.hour, h.minute, h.second].map { doisDigitos($0 ?? 0) }.joined()
+        return "\(prefixoAutomatico)\(d.ano)-\(doisDigitos(d.mes))-\(doisDigitos(d.dia))-\(hora).json"
+    }
+
+    /// Dos arquivos de uma pasta, quais backups automáticos antigos podem sair. Nunca inclui outros arquivos.
+    public static func automaticosParaApagar(_ nomes: [String], manter: Int) -> [String] {
+        let nossos = nomes.filter {
+            guard $0.hasPrefix(prefixoAutomatico), $0.hasSuffix(".json") else { return false }
+            let partes = $0.dropFirst(prefixoAutomatico.count).dropLast(5).split(separator: "-", omittingEmptySubsequences: false)
+            return partes.map(\.count) == [4, 2, 2, 6] && partes.joined().allSatisfy { ("0"..."9").contains($0) }
+        }
+        return Array(nossos.sorted().dropLast(manter))
+    }
+
     // MARK: CSV
 
     /// Lançamentos em CSV com ponto e vírgula, no formato que o Excel em português abre direto.

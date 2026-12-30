@@ -64,6 +64,7 @@ struct ContasTela: View {
 
 struct ContaFormulario: View {
     @Environment(Loja.self) private var loja
+    @AppStorage(ContasAutomaticas.chave) private var repetir = true
     let novo: Bool
     @State private var item: ContaFixa
 
@@ -90,7 +91,8 @@ struct ContaFormulario: View {
                 Toggle("Já paguei", isOn: $item.pago)
             } footer: {
                 Text("Conta de \(item.mes.nomeComAno), com vencimento em \(item.vencimento.textoCurto)."
-                    + (item.diaVencimento > 28 ? " Em meses mais curtos, vence no último dia." : ""))
+                    + (item.diaVencimento > 28 ? " Em meses mais curtos, vence no último dia." : "")
+                    + (repetir ? " Ela se repete todo mês; para parar, apague-a no mês atual." : ""))
             }
         }
     }

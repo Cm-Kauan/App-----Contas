@@ -8,6 +8,8 @@ struct AjustesTela: View {
             List {
                 Group {
                     Section { NavigationLink { CategoriasTela() } label: { Label("Categorias", systemImage: "tag") } }
+                    ContasAutomaticasSecao()
+                    BackupAutomaticoSecao()
                     BackupSecao()
                     SegurancaSecao()
                     PreferenciasDeAvisos()

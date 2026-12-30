@@ -8,8 +8,10 @@ Se a sessão cair, leia este arquivo e continue pela seção "Situação".
 |---|---|---|---|
 | 0 a 7 | sim | Releases `fase-0` a `fase-7` | não |
 | 8 (acabamento) | sim | Release `fase-8` | não |
-| 9 (versão final) | sim | Release `ultima` | não |
+| 9 (versão final) | sim | Releases `fase-9` e `ultima` | não |
 | 9 (widget experimental) | sim, na branch `widget` | Release `ultima-widget` | não |
+
+**No iPhone (29/12/2026, iOS 27.2.1):** a versão final foi instalada pelo Sideloadly e abriu. Os outros testes de `docs/TESTES.md` ainda não foram feitos.
 
 **Próximo passo:** testar no iPhone, seguindo `docs/TESTES.md`, e corrigir o que falhar.
 
@@ -19,6 +21,7 @@ Se a sessão cair, leia este arquivo e continue pela seção "Situação".
 - **Só o iPhone mostra:** instalação, microfone, transcrição, IA, Face ID, notificações, atalho, arquivos de backup e widget.
 
 ### Pendências conhecidas
+- **Tela branca ao abrir, só no simulador:** em algumas aberturas direto na aba Mais, a foto aos 5 segundos saiu branca. Em 15 aberturas medidas foi 1 vez, e aos 20 segundos a tela estava normal. Parece lentidão do simulador, mas a causa não foi provada. No iPhone o app sempre abre no Resumo, que nunca saiu em branco. Conferir no teste 0.3.
 - O widget depende de o Sideloadly aceitar App Group com Apple ID gratuito. Se não funcionar, basta ignorar a branch: a `main` não depende dela.
 - Com o widget, o valor disponível aparece na Tela de Início mesmo com o Face ID do app ativo.
 
@@ -35,6 +38,19 @@ Se a sessão cair, leia este arquivo e continue pela seção "Situação".
 - Um cartão com compras não pode ser apagado, para não sumir com lançamentos.
 - A categoria Outros é fixa: recebe os itens das categorias apagadas.
 
+### Relatórios
+- Ideias trazidas do projeto web Gestor-Financias: períodos do calendário, "Para onde foi o dinheiro" e parcelas comprometidas.
+- Somam os mesmos `ResumoMes` da tela Resumo, para os números nunca divergirem. Por isso, uma compra no cartão conta no mês da fatura (no Gestor, conta no mês da compra).
+
+### Contas fixas automáticas
+- Na primeira abertura de cada mês, as contas fixas do mês anterior são copiadas como pendentes. As entradas continuam manuais, em "Replicar".
+- Cada mês é preparado uma vez só, para uma conta apagada não voltar. Se o mês já foi replicado na mão, nada é acrescentado.
+- Sem abrir o app no mês novo, a cópia não acontece, e o aviso de vencimento dessas contas também não.
+
+### Backup automático
+- Grava ao sair do app, em uma pasta escolhida pela pessoa, fora do app. Um arquivo por dia; ficam os 14 mais recentes.
+- Depois de reinstalar ou restaurar, começa um arquivo novo, para não gravar por cima do backup bom.
+
 ### Voz
 - O app grava um arquivo temporário, transcreve ao tocar em "Terminei" e apaga o áudio. É mais simples e estável que transcrever ao vivo.
 - Transcrição: `SpeechTranscriber` (iOS 26, no aparelho). Reserva: `SFSpeechRecognizer`, no aparelho quando há suporte. A tela de revisão diz qual foi usado.
@@ -49,7 +65,7 @@ Se a sessão cair, leia este arquivo e continue pela seção "Situação".
 - Além do pedido: o fluxo "Fotos das telas" abre o app no simulador do GitHub, com dados fictícios, e fotografa as telas. Ajuda a achar erros, mas **não vale como teste no iPhone**.
 
 ### Compilação
-- Xcode 26.6 fixado, em `macos-26`. Os testes rodam em Linux, porque as máquinas Mac do GitHub costumam ter fila. Quando uma compilação aparece como "cancelada" sem começar, é essa fila: basta enviar de novo.
+- Xcode 26.6 fixado, em `macos-26`. Os testes rodam em Linux, porque as máquinas Mac do GitHub costumam ter fila. Quando uma compilação aparece como "cancelada" sem começar, é essa fila: o fluxo "Repetir compilação" tenta de novo sozinho, por até umas 15 horas. Não é preciso enviar outro commit.
 - Para atualizar as fotos das telas, envie o código para a branch `fotos`. O resultado sai na Release `fotos`.
 
 ### PC

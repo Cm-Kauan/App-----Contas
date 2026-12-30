@@ -5,6 +5,7 @@ struct Raiz: View {
     @Environment(Loja.self) private var loja
     @Environment(Cadeado.self) private var cadeado
     @Environment(Navegador.self) private var navegador
+    @Environment(\.scenePhase) private var fase
     @AppStorage(Avisos.chaveVencimentos) private var avisarVencimentos = false
     @AppStorage(Avisos.chaveBackup) private var lembrarBackup = false
 
@@ -43,6 +44,10 @@ struct Raiz: View {
             guard podeGravar else { return }
             navegador.gravarQuandoPuder = false
             if navegador.voz == nil { navegador.voz = .gravar }
+        }
+        .onChange(of: fase, initial: true) { _, nova in
+            if nova == .active { ContasAutomaticas.preparar(loja) }
+            if nova == .background { Task { await BackupAutomatico.salvar(loja) } }
         }
         .task(id: PedidoDeAgenda(dados: loja.dados, vencimentos: avisarVencimentos, backup: lembrarBackup)) {
             // Espera um instante para juntar várias mudanças seguidas em um único agendamento.

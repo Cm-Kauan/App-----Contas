@@ -2,11 +2,12 @@
 
 App de finanças pessoais para iPhone, em português do Brasil. Você fala "gastei 50 no mercado e recebi 80 de um freela", confere o que ele entendeu e lança tudo de uma vez.
 
-- **Privado:** sem servidor, sem login e sem propaganda. Os dados ficam só no iPhone.
+- **Privado:** sem servidor, sem login e sem propaganda. Os dados ficam só no iPhone, a menos que você escolha guardar o backup no iCloud Drive.
 - **Mês a mês:** entradas, contas fixas, gastos variáveis e quanto ainda dá para gastar.
 - **Cartão de crédito:** cada parcela entra na fatura do mês certo. O número do cartão nunca é pedido.
+- **Relatórios:** mês, trimestre, semestre e ano, com comparação e gastos por categoria.
 - **Planejamento:** limites por categoria, metas de economia e registro de investimentos.
-- **Também tem:** tarefas com lembrete, avisos de vencimento, Face ID, backup em JSON e exportação em CSV.
+- **Também tem:** tarefas com lembrete, avisos de vencimento, Face ID, contas fixas que se repetem sozinhas, backup automático e exportação em CSV.
 
 Precisa de iPhone com **iOS 26 ou mais novo**. A separação por IA usa a Apple Intelligence (iPhone 15 Pro em diante); nos outros, o app usa regras próprias.
 
@@ -21,7 +22,7 @@ O app não está na App Store. Ele é instalado pelo computador, com um Apple ID
 
 O passo a passo completo, com os erros comuns, está em [docs/INSTALAR-NO-IPHONE.md](docs/INSTALAR-NO-IPHONE.md).
 
-> Apagar o app apaga os dados. Faça backup em Ajustes > Exportar backup.
+> Apagar o app apaga os dados. Ative o backup automático em Ajustes.
 
 ## Para quem vai mexer no código
 
